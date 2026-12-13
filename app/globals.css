@@ -307,3 +307,32 @@ td { font-size: 14px; }
 .kpis .kpi:nth-child(4n + 4):not(.kpi-accent) { background: var(--pink); border-color: transparent; }
 .kpis .kpi span, .kpis .kpi small { color: rgba(21, 21, 21, 0.62); }
 .nav-link[data-active="true"] { background: var(--lime); color: #151515; }
+
+/* Sidebar: show that the list goes on (fade + "More below"), slim dark scrollbar */
+.nav-scroll { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.nav-scroll nav {
+  flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 8px;
+  scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+.nav-scroll nav::-webkit-scrollbar { width: 6px; }
+.nav-scroll nav::-webkit-scrollbar-track { background: transparent; }
+.nav-scroll nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 99px; }
+.nav-scroll[data-below="true"] nav { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 72px), transparent); }
+.nav-scroll[data-above="true"] nav { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40px); mask-image: linear-gradient(to bottom, transparent, #000 40px); }
+.nav-scroll[data-above="true"][data-below="true"] nav {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40px, #000 calc(100% - 72px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 40px, #000 calc(100% - 72px), transparent);
+}
+.nav-more {
+  position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%);
+  padding: 6px 12px; border-radius: 99px; border: 0; cursor: pointer; white-space: nowrap;
+  background: var(--lime); color: #151515; font: inherit; font-size: 12px; font-weight: 700;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.6);
+}
+.nav-more:hover { filter: brightness(0.95); }
+.brand .brand-mark { font-size: 16px; color: #151515; letter-spacing: 0; text-transform: none; }
+@media (max-width: 900px) {
+  .nav-scroll { flex: none; }
+  .nav-scroll nav { overflow: visible; -webkit-mask-image: none !important; mask-image: none !important; }
+  .nav-more { display: none; }
+}

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
+import { SidebarNav } from "./SidebarNav";
 
 const NAV_GROUPS: { label: string; items: { href: string; label: string; icon: string }[] }[] = [
   { label: "", items: [{ href: "/", label: "Overview", icon: "◧" }] },
@@ -60,7 +61,7 @@ export async function AdminShell({ active, title, subtitle, children }: {
             <span>Admin</span>
           </div>
         </div>
-        <nav aria-label="Admin">
+        <SidebarNav>
           {NAV_GROUPS.map((group) => (
             <div key={group.label || "top"} className="nav-group">
               {group.label && <p className="nav-group-label">{group.label}</p>}
@@ -72,7 +73,7 @@ export async function AdminShell({ active, title, subtitle, children }: {
               ))}
             </div>
           ))}
-        </nav>
+        </SidebarNav>
       </aside>
       <main className="content">
         <div className="userbar">
