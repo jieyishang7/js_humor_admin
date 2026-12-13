@@ -8,7 +8,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
   title: "Spot Finder Admin",
-  description: "Admin area for Spot Finder NYC: stats, users, AI media and votes.",
+  description: "Admin area for Spot Finder: stats, users, AI media and votes.",
   robots: { index: false, follow: false },
 };
 

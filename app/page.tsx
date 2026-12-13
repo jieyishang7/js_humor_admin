@@ -177,7 +177,7 @@ export default async function Overview() {
   const latestMood = [...moods].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
 
   return (
-    <AdminShell active="/" title="Overview" subtitle="How people are using Spot Finder NYC, live from Supabase.">
+    <AdminShell active="/" title="Overview" subtitle="How people are using Spot Finder, live from Supabase.">
       <section className="kpis">
         <div className="kpi">
           <span>Members</span>

@@ -72,12 +72,13 @@ export async function AdminShell({ active, title, subtitle, children }: {
       </aside>
       <main className="content">
         <div className="userbar">
+          <span className="user-avatar" aria-hidden="true">{(profile.first_name ?? user.email ?? "A").charAt(0).toUpperCase()}</span>
           <p className="who">
             <strong>{profile.first_name ?? "Admin"}</strong>
             <span>{user.email}</span>
           </p>
           <form action="/auth/signout" method="post">
-            <button type="submit" className="btn btn-ghost btn-sm">Sign out</button>
+            <button type="submit" className="btn btn-signout">Sign out</button>
           </form>
         </div>
         <header className="page-head">
