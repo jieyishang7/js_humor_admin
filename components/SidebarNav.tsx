@@ -99,7 +99,6 @@ export function SidebarNav({ entries, active }: { entries: NavEntry[]; active: s
               >
                 <span aria-hidden="true" className="nav-icon" data-tone={entry.tone}>{entry.icon}</span>
                 <span className="nav-parent-label">{entry.label}</span>
-                {!isOpen && <span className="nav-count">{entry.items.length}</span>}
                 <span aria-hidden="true" className="nav-chevron">›</span>
               </button>
               {isOpen && (
