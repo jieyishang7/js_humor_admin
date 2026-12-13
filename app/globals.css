@@ -350,3 +350,10 @@ td { font-size: 14px; }
   .userbar { right: 12px; bottom: 12px; }
   .who span { display: none; }
 }
+
+/* Sidebar: keep every link on one line */
+.shell { grid-template-columns: 256px 1fr; }
+.nav-link { white-space: nowrap; min-width: 0; }
+.nav-sublist { margin-left: 16px; padding-left: 6px; }
+.nav-sublink { gap: 8px; padding: 7px 8px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) { .shell { grid-template-columns: 1fr; } }
