@@ -327,12 +327,22 @@ td { font-size: 14px; }
 .plan-alts summary { color: var(--soft); }
 .plan-alts ul { margin: 6px 0 0; padding-left: 18px; }
 
-/* Pastel KPI tiles, like the Spot Finder bento tiles */
-.kpis .kpi:nth-child(4n + 1):not(.kpi-accent) { background: var(--sky); border-color: transparent; }
-.kpis .kpi:nth-child(4n + 2) { background: var(--butter); border-color: transparent; }
-.kpis .kpi:nth-child(4n + 3) { background: var(--mint); border-color: transparent; }
-.kpis .kpi:nth-child(4n + 4):not(.kpi-accent) { background: var(--pink); border-color: transparent; }
-.kpis .kpi span, .kpis .kpi small { color: rgba(21, 21, 21, 0.62); }
+/* KPI cards: white, with a small colored icon chip. One color = one kind of data. */
+.kpi { position: relative; padding-left: 72px; }
+.kpi-icon {
+  position: absolute; left: 18px; top: 18px; display: grid !important; place-items: center;
+  width: 40px; height: 40px; border-radius: 12px; font-size: 16px !important; color: #151515 !important; background: var(--chip);
+}
+.kpi[data-tone="sky"] .kpi-icon { background: var(--sky); }
+.kpi[data-tone="lilac"] .kpi-icon { background: var(--lilac); }
+.kpi[data-tone="pink"] .kpi-icon { background: var(--pink); }
+.kpi[data-tone="butter"] .kpi-icon { background: var(--butter); }
+.kpi[data-tone="mint"] .kpi-icon { background: var(--mint); }
+.kpi[data-tone="lime"] .kpi-icon { background: var(--lime); }
+/* The one key number gets the lime card. */
+.kpi[data-highlight="true"] { background: var(--lime); border-color: transparent; }
+.kpi[data-highlight="true"] .kpi-icon { background: #fff; }
+.kpi[data-highlight="true"] span, .kpi[data-highlight="true"] small { color: rgba(21, 21, 21, 0.65); }
 .nav-link[data-active="true"] { background: var(--lime); color: #151515; }
 
 /* Sidebar: thin line on the right instead of the browser's scrollbar */
@@ -377,3 +387,10 @@ td { font-size: 14px; }
 .nav-sublist { margin-left: 16px; padding-left: 6px; }
 .nav-sublink { gap: 8px; padding: 7px 8px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 900px) { .shell { grid-template-columns: 1fr; } }
+
+/* Sidebar icons use the same colors as the Overview cards */
+.nav-icon[data-tone="sky"] { color: var(--sky); opacity: 1; }
+.nav-icon[data-tone="lilac"] { color: var(--lilac); opacity: 1; }
+.nav-icon[data-tone="pink"] { color: var(--pink); opacity: 1; }
+.nav-icon[data-tone="butter"] { color: var(--butter); opacity: 1; }
+.nav-link[data-active="true"] .nav-icon { color: inherit; }

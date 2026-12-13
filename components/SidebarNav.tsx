@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-export type NavItem = { href: string; label: string; icon: string };
+export type NavItem = { href: string; label: string; icon: string; tone?: string };
 /** A single link, or a group shown as a sublist that opens and closes. */
-export type NavEntry = { type: "link"; item: NavItem } | { type: "group"; label: string; icon: string; items: NavItem[] };
+export type NavEntry = { type: "link"; item: NavItem } | { type: "group"; label: string; icon: string; tone?: string; items: NavItem[] };
 
 const KEY = "admin-nav-open";
 
@@ -75,7 +75,7 @@ export function SidebarNav({ entries, active }: { entries: NavEntry[]; active: s
 
   const link = (item: NavItem, sub = false) => (
     <Link key={item.href} href={item.href} className={`nav-link${sub ? " nav-sublink" : ""}`} data-active={active === item.href}>
-      <span aria-hidden="true" className="nav-icon">{item.icon}</span>
+      <span aria-hidden="true" className="nav-icon" data-tone={item.tone}>{item.icon}</span>
       {item.label}
     </Link>
   );
@@ -97,7 +97,7 @@ export function SidebarNav({ entries, active }: { entries: NavEntry[]; active: s
                 data-has-active={entry.label === activeLabel}
                 onClick={() => toggle(entry.label)}
               >
-                <span aria-hidden="true" className="nav-icon">{entry.icon}</span>
+                <span aria-hidden="true" className="nav-icon" data-tone={entry.tone}>{entry.icon}</span>
                 <span className="nav-parent-label">{entry.label}</span>
                 {!isOpen && <span className="nav-count">{entry.items.length}</span>}
                 <span aria-hidden="true" className="nav-chevron">›</span>

@@ -3,18 +3,19 @@ import { SidebarNav, type NavEntry } from "./SidebarNav";
 
 const NAV: NavEntry[] = [
   { type: "link", item: { href: "/", label: "Overview", icon: "◧" } },
-  { type: "link", item: { href: "/users", label: "Users", icon: "◉" } },
-  { type: "link", item: { href: "/plans", label: "Outing plans", icon: "⌁" } },
+  { type: "link", item: { href: "/users", label: "Users", icon: "◉", tone: "sky" } },
+  { type: "link", item: { href: "/plans", label: "Outing plans", icon: "⌁", tone: "butter" } },
   {
     type: "group",
     label: "AI Media",
     icon: "✦",
+    tone: "lilac",
     items: [
-      { href: "/media", label: "AI media", icon: "✦" },
+      { href: "/media", label: "AI media", icon: "✦", tone: "lilac" },
       { href: "/requests", label: "Generation requests", icon: "↳" },
       { href: "/r/generation-examples", label: "Generation examples", icon: "❝" },
       { href: "/images", label: "Images", icon: "▣" },
-      { href: "/votes", label: "Votes", icon: "♥" },
+      { href: "/votes", label: "Votes", icon: "♥", tone: "pink" },
     ],
   },
   {

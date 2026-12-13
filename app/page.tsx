@@ -11,7 +11,7 @@ type Vote = { caption_id: number; value: number; user_id: string };
 // Spot Finder pastels, a step deeper so slices and bars stand out on white.
 const PALETTE = ["#c79be6", "#b9d95a", "#f0a3c3", "#f2cf5b", "#8fbfe8", "#8fd3aa", "#f5b98a"];
 
-function Donut({ rows, center, caption }: { rows: { label: string; value: number }[]; center: string; caption: string }) {
+function Donut({ rows, center, caption, colors = PALETTE }: { rows: { label: string; value: number }[]; center: string; caption: string; colors?: string[] }) {
   const total = rows.reduce((sum, r) => sum + r.value, 0);
   if (total === 0) return <p className="muted">No data yet.</p>;
   const stops = rows
@@ -19,7 +19,7 @@ function Donut({ rows, center, caption }: { rows: { label: string; value: number
       const before = rows.slice(0, i).reduce((sum, x) => sum + x.value, 0);
       const from = (before / total) * 360;
       const to = ((before + r.value) / total) * 360;
-      return `${PALETTE[i % PALETTE.length]} ${from}deg ${to}deg`;
+      return `${colors[i % colors.length]} ${from}deg ${to}deg`;
     })
     .join(", ");
   return (
@@ -33,7 +33,7 @@ function Donut({ rows, center, caption }: { rows: { label: string; value: number
       <ul className="legend">
         {rows.map((r, i) => (
           <li key={r.label}>
-            <span className="swatch" style={{ background: PALETTE[i % PALETTE.length] }} />
+            <span className="swatch" style={{ background: colors[i % colors.length] }} />
             <span className="legend-label">{r.label}</span>
             <strong>{Math.round((r.value / total) * 100)}%</strong>
           </li>
@@ -43,12 +43,30 @@ function Donut({ rows, center, caption }: { rows: { label: string; value: number
   );
 }
 
-function Bars({ rows, unit }: { rows: { label: string; value: number; hint?: string }[]; unit: string }) {
+/**
+ * One color = one kind of data, used the same way everywhere:
+ * sky = members, lilac = AI picks, pink = votes, butter = plans & My list, mint = Been there, lime = the key number.
+ */
+type Tone = "sky" | "lilac" | "pink" | "butter" | "mint" | "lime";
+const TONE_BAR: Record<Tone, string> = { sky: "#8fbfe8", lilac: "#c79be6", pink: "#f0a3c3", butter: "#f2cf5b", mint: "#8fd3aa", lime: "#b9d95a" };
+
+function Kpi({ tone, icon, label, value, note, highlight }: { tone: Tone; icon: string; label: string; value: React.ReactNode; note: string; highlight?: boolean }) {
+  return (
+    <div className="kpi" data-tone={tone} data-highlight={highlight ? "true" : undefined}>
+      <span className="kpi-icon" aria-hidden="true">{icon}</span>
+      <span>{label}</span>
+      <strong>{value}</strong>
+      <small>{note}</small>
+    </div>
+  );
+}
+
+function Bars({ rows, unit, tone }: { rows: { label: string; value: number; hint?: string }[]; unit: string; tone: Tone }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   if (rows.length === 0) return <p className="muted">No data yet.</p>;
   return (
     <ul className="bars">
-      {rows.map((row, i) => (
+      {rows.map((row) => (
         <li key={row.label}>
           <div className="bar-label">
             <span title={row.label}>{row.label}</span>
@@ -57,7 +75,7 @@ function Bars({ rows, unit }: { rows: { label: string; value: number; hint?: str
             </strong>
           </div>
           <div className="bar-track">
-            <div className="bar-fill" style={{ width: `${(row.value / max) * 100}%`, background: PALETTE[i % PALETTE.length] }} />
+            <div className="bar-fill" style={{ width: `${(row.value / max) * 100}%`, background: TONE_BAR[tone] }} />
           </div>
           {row.hint && <p className="bar-hint">{row.hint}</p>}
         </li>
@@ -179,51 +197,23 @@ export default async function Overview() {
   return (
     <AdminShell active="/" title="Overview" subtitle="How people are using Spot Finder, live from Supabase.">
       <section className="kpis">
-        <div className="kpi">
-          <span>Members</span>
-          <strong>{people.length}</strong>
-          <small>{people.filter((p) => p.is_superadmin).length} admin</small>
-        </div>
-        <div className="kpi">
-          <span>AI media items</span>
-          <strong>{media.length}</strong>
-          <small>{moods.length} moods asked</small>
-        </div>
-        <div className="kpi">
-          <span>Votes</span>
-          <strong>{allVotes.length}</strong>
-          <small>
-            ♥ {likes} · ▼ {downs} · {voters} voters
-          </small>
-        </div>
-        <div className="kpi kpi-accent">
-          <span>Engagement</span>
-          <strong>{engagement}%</strong>
-          <small>of AI items got at least one vote</small>
-        </div>
+        <Kpi tone="sky" icon="◉" label="Members" value={people.length} note={`${people.filter((p) => p.is_superadmin).length} admin`} />
+        <Kpi tone="lilac" icon="✦" label="AI media items" value={media.length} note={`${moods.length} moods asked`} />
+        <Kpi tone="pink" icon="♥" label="Votes" value={allVotes.length} note={`♥ ${likes} · ▼ ${downs} · ${voters} voters`} />
+        <Kpi tone="lime" icon="↗" label="Engagement" value={`${engagement}%`} note="of AI items got at least one vote" highlight />
       </section>
 
       <section className="kpis">
-        <div className="kpi">
-          <span>Outing plans</span>
-          <strong>{outingPlans ? outingPlans.length : "—"}</strong>
-          <small>{outingPlans ? `${outingStops} stops · ${outingMakers} planner${outingMakers === 1 ? "" : "s"}` : "run dec2026_redesign_admin.sql"}</small>
-        </div>
-        <div className="kpi">
-          <span>Saved to My list</span>
-          <strong>{plans.length}</strong>
-          <small>{plans.length - beenThere} want to go</small>
-        </div>
-        <div className="kpi">
-          <span>Been there</span>
-          <strong>{beenThere}</strong>
-          <small>{plans.length ? Math.round((beenThere / plans.length) * 100) : 0}% of saved spots visited</small>
-        </div>
-        <div className="kpi">
-          <span>Swapped out</span>
-          <strong>{swapRate}%</strong>
-          <small>{swapped} of {picks.length} picks hidden with ✕</small>
-        </div>
+        <Kpi
+          tone="butter"
+          icon="⌁"
+          label="Outing plans"
+          value={outingPlans ? outingPlans.length : "—"}
+          note={outingPlans ? `${outingStops} stops · ${outingMakers} planner${outingMakers === 1 ? "" : "s"}` : "run dec2026_redesign_admin.sql"}
+        />
+        <Kpi tone="butter" icon="☰" label="Saved to My list" value={plans.length} note={`${plans.length - beenThere} want to go`} />
+        <Kpi tone="mint" icon="✓" label="Been there" value={beenThere} note={`${plans.length ? Math.round((beenThere / plans.length) * 100) : 0}% of saved spots visited`} />
+        <Kpi tone="lilac" icon="✕" label="Swapped out" value={`${swapRate}%`} note={`${swapped} of ${picks.length} picks hidden with ✕`} />
       </section>
 
       <section className="grid-2">
@@ -241,7 +231,7 @@ export default async function Overview() {
         </article>
         <article className="card">
           <h2>Most-loved AI picks</h2>
-          <Bars rows={topLoved} unit="score" />
+          <Bars rows={topLoved} unit="score" tone="pink" />
         </article>
         <article className="card">
           <h2>Where members are based</h2>
@@ -249,11 +239,11 @@ export default async function Overview() {
         </article>
         <article className="card">
           <h2>Most saved to My list</h2>
-          <Bars rows={topSaved} unit="saves" />
+          <Bars rows={topSaved} unit="saves" tone="butter" />
         </article>
         <article className="card">
           <h2>Most visited (&ldquo;Been there&rdquo;)</h2>
-          <Bars rows={topVisited} unit="visits" />
+          <Bars rows={topVisited} unit="visits" tone="mint" />
         </article>
         <article className="card">
           <h2>Kinds of places the AI picks</h2>
@@ -269,7 +259,8 @@ export default async function Overview() {
             rows={[
               { label: "♥ Upvotes", value: likes },
               { label: "▼ Downvotes", value: downs },
-            ].filter((r) => r.value > 0)}
+            ]}
+            colors={["#f0a3c3", "#d6d6d1"]}
             center={String(allVotes.length)}
             caption="votes"
           />
