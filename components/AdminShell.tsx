@@ -1,13 +1,14 @@
-import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { SidebarNav } from "./SidebarNav";
+import { SidebarNav, type NavEntry } from "./SidebarNav";
 
-const NAV_GROUPS: { label: string; items: { href: string; label: string; icon: string }[] }[] = [
-  { label: "", items: [{ href: "/", label: "Overview", icon: "◧" }] },
-  { label: "Users", items: [{ href: "/users", label: "Users", icon: "◉" }] },
-  { label: "Members' plans", items: [{ href: "/plans", label: "Outing plans", icon: "⌁" }] },
+const NAV: NavEntry[] = [
+  { type: "link", item: { href: "/", label: "Overview", icon: "◧" } },
+  { type: "link", item: { href: "/users", label: "Users", icon: "◉" } },
+  { type: "link", item: { href: "/plans", label: "Outing plans", icon: "⌁" } },
   {
+    type: "group",
     label: "AI Media",
+    icon: "✦",
     items: [
       { href: "/media", label: "AI media", icon: "✦" },
       { href: "/requests", label: "Generation requests", icon: "↳" },
@@ -17,14 +18,18 @@ const NAV_GROUPS: { label: string; items: { href: string; label: string; icon: s
     ],
   },
   {
+    type: "group",
     label: "Prompt Pipeline",
+    icon: "⛓",
     items: [
       { href: "/prompt-chains", label: "Prompt chains & mix", icon: "⛓" },
       { href: "/r/prompt-chain-steps", label: "Prompt chain steps", icon: "≡" },
     ],
   },
   {
+    type: "group",
     label: "LLM",
+    icon: "◆",
     items: [
       { href: "/r/llm-models", label: "LLM models", icon: "◆" },
       { href: "/r/llm-providers", label: "LLM providers", icon: "◇" },
@@ -32,9 +37,11 @@ const NAV_GROUPS: { label: string; items: { href: string; label: string; icon: s
       { href: "/r/llm-responses", label: "LLM responses", icon: "✎" },
     ],
   },
-  { label: "Terms", items: [{ href: "/r/terms", label: "Terms", icon: "Aa" }] },
+  { type: "link", item: { href: "/r/terms", label: "Terms", icon: "Aa" } },
   {
+    type: "group",
     label: "Whitelist",
+    icon: "@",
     items: [
       { href: "/r/domains", label: "Domains", icon: "@" },
       { href: "/r/emails", label: "E-mail addresses", icon: "✉" },
@@ -61,19 +68,7 @@ export async function AdminShell({ active, title, subtitle, children }: {
             <span>Admin</span>
           </div>
         </div>
-        <SidebarNav>
-          {NAV_GROUPS.map((group) => (
-            <div key={group.label || "top"} className="nav-group">
-              {group.label && <p className="nav-group-label">{group.label}</p>}
-              {group.items.map((item) => (
-                <Link key={item.href} href={item.href} className="nav-link" data-active={active === item.href}>
-                  <span aria-hidden="true" className="nav-icon">{item.icon}</span>
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          ))}
-        </SidebarNav>
+        <SidebarNav entries={NAV} active={active} />
       </aside>
       <main className="content">
         <div className="userbar">
