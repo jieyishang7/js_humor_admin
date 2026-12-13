@@ -1,12 +1,15 @@
 import { AdminShell } from "@/components/AdminShell";
-import { describeMedia, requireAdmin } from "@/lib/admin";
+import { describeMedia, parseSpot, requireAdmin } from "@/lib/admin";
 
 export const dynamic = "force-dynamic";
 
-type Caption = { id: number; content: string; created_at: string; model: string | null; request_id: number | null; joke_id: number | null; upload_id: number | null };
+type Caption = { id: number; content: string; created_at: string; model: string | null; request_id: number | null; joke_id: number | null; upload_id: number | null; hidden?: boolean | null };
+type Saved = { caption_id: number; visited_at?: string | null };
+type PlanRow = { id: number; author_id: string; stops: unknown };
 type Vote = { caption_id: number; value: number; user_id: string };
 
-const PALETTE = ["#7c3aed", "#a855f7", "#c084fc", "#6366f1", "#ec4899", "#d8b4fe"];
+// Spot Finder pastels, a step deeper so slices and bars stand out on white.
+const PALETTE = ["#c79be6", "#b9d95a", "#f0a3c3", "#f2cf5b", "#8fbfe8", "#8fd3aa", "#f5b98a"];
 
 function Donut({ rows, center, caption }: { rows: { label: string; value: number }[]; center: string; caption: string }) {
   const total = rows.reduce((sum, r) => sum + r.value, 0);
@@ -66,19 +69,25 @@ function Bars({ rows, unit }: { rows: { label: string; value: number; hint?: str
 export default async function Overview() {
   const { supabase } = await requireAdmin();
 
-  const [profiles, captions, votes, requests, saved] = await Promise.all([
+  // Columns/tables from the Dec 2026 redesign (hidden, visited_at, evening_plans) may not exist yet: fall back quietly.
+  const captionCols = "id, content, created_at, model, request_id, joke_id, upload_id";
+  const [profiles, captionsNew, votes, requests, savedNew, outings] = await Promise.all([
     supabase.from("profiles").select("id, current_area, created_at, is_superadmin"),
-    supabase.from("captions").select("id, content, created_at, model, request_id, joke_id, upload_id"),
+    supabase.from("captions").select(`${captionCols}, hidden`),
     supabase.from("caption_votes").select("caption_id, value, user_id"),
     supabase.from("spot_requests").select("id, mood, created_at"),
-    supabase.from("saved_spots").select("caption_id"),
+    supabase.from("saved_spots").select("caption_id, visited_at"),
+    supabase.from("evening_plans").select("id, author_id, stops"),
   ]);
+  const captions = captionsNew.error ? await supabase.from("captions").select(captionCols) : captionsNew;
+  const saved = savedNew.error ? await supabase.from("saved_spots").select("caption_id") : savedNew;
 
   const people = profiles.data ?? [];
-  const media = (captions.data ?? []) as Caption[];
+  const media = (captions.data ?? []) as unknown as Caption[];
   const allVotes = (votes.data ?? []) as Vote[];
   const moods = requests.data ?? [];
-  const plans = saved.data ?? [];
+  const plans = (saved.data ?? []) as unknown as Saved[];
+  const outingPlans = outings.error ? null : ((outings.data ?? []) as unknown as PlanRow[]);
 
   const likes = allVotes.filter((v) => v.value > 0).length;
   const downs = allVotes.filter((v) => v.value < 0).length;
@@ -101,6 +110,34 @@ export default async function Overview() {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 5)
     .map(([id, n]) => ({ label: describeMedia(media.find((m) => m.id === id)?.content ?? `#${id}`).title, value: n }));
+
+  // Redesign: ✕ Swap, "Been there", outing plans
+  const picks = media.filter((m) => m.request_id);
+  const swapped = picks.filter((m) => m.hidden).length;
+  const swapRate = picks.length ? Math.round((swapped / picks.length) * 100) : 0;
+  const beenThere = plans.filter((p) => p.visited_at).length;
+  const outingStops = (outingPlans ?? []).reduce((sum, p) => sum + (Array.isArray(p.stops) ? p.stops.length : 0), 0);
+  const outingMakers = new Set((outingPlans ?? []).map((p) => p.author_id)).size;
+
+  const visits = new Map<number, number>();
+  plans.filter((p) => p.visited_at).forEach((p) => visits.set(p.caption_id, (visits.get(p.caption_id) ?? 0) + 1));
+  const topVisited = [...visits.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([id, n]) => ({ label: describeMedia(media.find((m) => m.id === id)?.content ?? `#${id}`).title, value: n }));
+
+  // What kinds of places the AI picks (newer picks carry a "type")
+  const placeKinds = new Map<string, number>();
+  picks.forEach((m) => {
+    const type = parseSpot(m.content)?.type?.trim();
+    if (type) placeKinds.set(type, (placeKinds.get(type) ?? 0) + 1);
+  });
+  const sortedKinds = [...placeKinds.entries()].sort((a, b) => b[1] - a[1]);
+  const kindRows = [
+    ...sortedKinds.slice(0, 5).map(([label, value]) => ({ label, value })),
+    ...(sortedKinds.length > 5 ? [{ label: "Other", value: sortedKinds.slice(5).reduce((sum, [, n]) => sum + n, 0) }] : []),
+  ];
+  const typedPicks = kindRows.reduce((sum, r) => sum + r.value, 0);
 
   // Where members are
   const areas = new Map<string, number>();
@@ -140,7 +177,7 @@ export default async function Overview() {
   const latestMood = [...moods].sort((a, b) => b.created_at.localeCompare(a.created_at))[0];
 
   return (
-    <AdminShell active="/" title="Overview" subtitle="How students are using Spot Finder NYC, live from Supabase.">
+    <AdminShell active="/" title="Overview" subtitle="How people are using Spot Finder NYC, live from Supabase.">
       <section className="kpis">
         <div className="kpi">
           <span>Members</span>
@@ -166,6 +203,29 @@ export default async function Overview() {
         </div>
       </section>
 
+      <section className="kpis">
+        <div className="kpi">
+          <span>Outing plans</span>
+          <strong>{outingPlans ? outingPlans.length : "—"}</strong>
+          <small>{outingPlans ? `${outingStops} stops · ${outingMakers} planner${outingMakers === 1 ? "" : "s"}` : "run dec2026_redesign_admin.sql"}</small>
+        </div>
+        <div className="kpi">
+          <span>Saved to My list</span>
+          <strong>{plans.length}</strong>
+          <small>{plans.length - beenThere} want to go</small>
+        </div>
+        <div className="kpi">
+          <span>Been there</span>
+          <strong>{beenThere}</strong>
+          <small>{plans.length ? Math.round((beenThere / plans.length) * 100) : 0}% of saved spots visited</small>
+        </div>
+        <div className="kpi">
+          <span>Swapped out</span>
+          <strong>{swapRate}%</strong>
+          <small>{swapped} of {picks.length} picks hidden with ✕</small>
+        </div>
+      </section>
+
       <section className="grid-2">
         <article className="card">
           <h2>AI output · last 14 days</h2>
@@ -188,8 +248,16 @@ export default async function Overview() {
           <Donut rows={areaRows} center={String(people.length)} caption="members" />
         </article>
         <article className="card">
-          <h2>Most saved to plans</h2>
+          <h2>Most saved to My list</h2>
           <Bars rows={topSaved} unit="saves" />
+        </article>
+        <article className="card">
+          <h2>Most visited (&ldquo;Been there&rdquo;)</h2>
+          <Bars rows={topVisited} unit="visits" />
+        </article>
+        <article className="card">
+          <h2>Kinds of places the AI picks</h2>
+          <Donut rows={kindRows} center={String(typedPicks)} caption="typed picks" />
         </article>
         <article className="card">
           <h2>What the AI has made</h2>

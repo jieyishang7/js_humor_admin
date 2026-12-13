@@ -4,6 +4,7 @@ import { requireAdmin } from "@/lib/admin";
 const NAV_GROUPS: { label: string; items: { href: string; label: string; icon: string }[] }[] = [
   { label: "", items: [{ href: "/", label: "Overview", icon: "◧" }] },
   { label: "Users", items: [{ href: "/users", label: "Users", icon: "◉" }] },
+  { label: "Members' plans", items: [{ href: "/plans", label: "Outing plans", icon: "⌁" }] },
   {
     label: "AI Media",
     items: [
@@ -72,17 +73,17 @@ export async function AdminShell({ active, title, subtitle, children }: {
             </div>
           ))}
         </nav>
-        <div className="sidebar-foot">
+      </aside>
+      <main className="content">
+        <div className="userbar">
           <p className="who">
-            {profile.first_name ?? "Admin"}
+            <strong>{profile.first_name ?? "Admin"}</strong>
             <span>{user.email}</span>
           </p>
           <form action="/auth/signout" method="post">
-            <button type="submit" className="btn btn-ghost">Sign out</button>
+            <button type="submit" className="btn btn-ghost btn-sm">Sign out</button>
           </form>
         </div>
-      </aside>
-      <main className="content">
         <header className="page-head">
           <h1>{title}</h1>
           {subtitle && <p>{subtitle}</p>}

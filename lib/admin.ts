@@ -27,15 +27,37 @@ export const requireAdmin = cache(async () => {
   return { supabase, user: user as User, profile };
 });
 
-/** AI media rows store place recommendations as JSON; older ones are plain text. */
-export function describeMedia(content: string): { title: string; detail: string } {
+/** A place pick as stored in captions.content. Newer picks carry the extra fields. */
+export type Spot = {
+  name: string;
+  area?: string;
+  why?: string;
+  price?: string;
+  type?: string;
+  travel?: string;
+  best?: string;
+  highlight?: string;
+  kind?: "food" | "see";
+  /** Nearest cross streets, e.g. "34th St & 5th Ave". */
+  cross?: string;
+};
+
+/** Parses a place pick; null for plain-text captions. */
+export function parseSpot(content: string): Spot | null {
   try {
     const spot = JSON.parse(content);
-    if (spot && typeof spot.name === "string") {
-      return { title: spot.name, detail: [spot.area, spot.price, spot.why].filter(Boolean).join(" · ") };
-    }
+    if (spot && typeof spot.name === "string") return spot as Spot;
   } catch {
     // plain-text caption
+  }
+  return null;
+}
+
+/** AI media rows store place recommendations as JSON; older ones are plain text. */
+export function describeMedia(content: string): { title: string; detail: string } {
+  const spot = parseSpot(content);
+  if (spot) {
+    return { title: spot.name, detail: [spot.type, spot.area, spot.price, spot.why].filter(Boolean).join(" · ") };
   }
   return { title: content, detail: "" };
 }
