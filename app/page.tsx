@@ -50,6 +50,24 @@ function Donut({ rows, center, caption, colors = PALETTE }: { rows: { label: str
 type Tone = "sky" | "lilac" | "pink" | "butter" | "mint" | "lime";
 const TONE_BAR: Record<Tone, string> = { sky: "#8fbfe8", lilac: "#c79be6", pink: "#f0a3c3", butter: "#f2cf5b", mint: "#8fd3aa", lime: "#b9d95a" };
 
+/** Shades of one color for pie slices (biggest slice darkest); "Other" is gray. */
+const SHADES = {
+  sky: ["#5f9fd6", "#8fbfe8", "#b5d5f1", "#d3e6f6"],
+  lilac: ["#a774cf", "#c79be6", "#dcbdf0", "#ecdcf7"],
+};
+const OTHER_GRAY = "#d6d6d1";
+
+/** Keeps the top 4 slices and folds the rest into "Other", so a pie never needs more than 5 colors. */
+function topSlices(rows: { label: string; value: number }[], tone: keyof typeof SHADES) {
+  const sorted = [...rows].sort((a, b) => b.value - a.value);
+  const top = sorted.slice(0, 4);
+  const rest = sorted.slice(4).reduce((sum, r) => sum + r.value, 0);
+  return {
+    rows: rest > 0 ? [...top, { label: "Other", value: rest }] : top,
+    colors: [...SHADES[tone].slice(0, top.length), OTHER_GRAY],
+  };
+}
+
 function Kpi({ tone, icon, label, value, note, highlight }: { tone: Tone; icon: string; label: string; value: React.ReactNode; note: string; highlight?: boolean }) {
   return (
     <div className="kpi" data-tone={tone} data-highlight={highlight ? "true" : undefined}>
@@ -151,11 +169,8 @@ export default async function Overview() {
     if (type) placeKinds.set(type, (placeKinds.get(type) ?? 0) + 1);
   });
   const sortedKinds = [...placeKinds.entries()].sort((a, b) => b[1] - a[1]);
-  const kindRows = [
-    ...sortedKinds.slice(0, 5).map(([label, value]) => ({ label, value })),
-    ...(sortedKinds.length > 5 ? [{ label: "Other", value: sortedKinds.slice(5).reduce((sum, [, n]) => sum + n, 0) }] : []),
-  ];
-  const typedPicks = kindRows.reduce((sum, r) => sum + r.value, 0);
+  const kindSlices = topSlices(sortedKinds.map(([label, value]) => ({ label, value })), "lilac");
+  const typedPicks = kindSlices.rows.reduce((sum, r) => sum + r.value, 0);
 
   // Where members are
   const areas = new Map<string, number>();
@@ -235,7 +250,7 @@ export default async function Overview() {
         </article>
         <article className="card">
           <h2>Where members are based</h2>
-          <Donut rows={areaRows} center={String(people.length)} caption="members" />
+          <Donut {...topSlices(areaRows, "sky")} center={String(people.length)} caption="members" />
         </article>
         <article className="card">
           <h2>Most saved to My list</h2>
@@ -247,11 +262,11 @@ export default async function Overview() {
         </article>
         <article className="card">
           <h2>Kinds of places the AI picks</h2>
-          <Donut rows={kindRows} center={String(typedPicks)} caption="typed picks" />
+          <Donut {...kindSlices} center={String(typedPicks)} caption="typed picks" />
         </article>
         <article className="card">
           <h2>What the AI has made</h2>
-          <Donut rows={kinds} center={String(media.length)} caption="AI items" />
+          <Donut {...topSlices(kinds, "lilac")} center={String(media.length)} caption="AI items" />
         </article>
         <article className="card">
           <h2>How people vote</h2>
