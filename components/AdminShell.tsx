@@ -71,16 +71,26 @@ export async function AdminShell({ active, title, subtitle, children }: {
         <SidebarNav entries={NAV} active={active} />
       </aside>
       <main className="content">
-        <div className="userbar">
-          <span className="user-avatar" aria-hidden="true">{(profile.first_name ?? user.email ?? "A").charAt(0).toUpperCase()}</span>
-          <p className="who">
-            <strong>{profile.first_name ?? "Admin"}</strong>
-            <span>{user.email}</span>
-          </p>
-          <form action="/auth/signout" method="post">
-            <button type="submit" className="btn btn-signout">Sign out</button>
-          </form>
-        </div>
+        <header className="topbar">
+          <span className="topbar-crumb">{title}</span>
+          <details className="account">
+            <summary className="account-button" aria-label="Account">
+              <span className="user-avatar" aria-hidden="true">{(profile.first_name ?? user.email ?? "A").charAt(0).toUpperCase()}</span>
+              <span className="account-name">{profile.first_name ?? "Admin"}</span>
+              <span className="account-chevron" aria-hidden="true">⌄</span>
+            </summary>
+            <div className="account-menu">
+              <p className="who">
+                <strong>{profile.first_name ?? "Admin"}</strong>
+                <span>{user.email}</span>
+                <em>Superadmin</em>
+              </p>
+              <form action="/auth/signout" method="post">
+                <button type="submit" className="btn btn-signout">Sign out</button>
+              </form>
+            </div>
+          </details>
+        </header>
         <header className="page-head">
           <h1>{title}</h1>
           {subtitle && <p>{subtitle}</p>}

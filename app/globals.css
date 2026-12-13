@@ -57,19 +57,37 @@ a { color: inherit; }
 }
 .nav-link:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
 .nav-link[data-active="true"] { background: #fff; color: var(--ink); font-weight: 600; }
-/* signed-in admin: a card fixed in the bottom-right corner */
-.userbar {
-  position: fixed; right: 20px; bottom: 20px; z-index: 40;
-  display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px;
-  background: #151515; color: #fff; border-radius: 18px; box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+/* Top bar: page name on the left, account on the right (avatar opens a menu) */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin: -32px -40px 28px; padding: 12px 40px;
+  background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
 }
-.user-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--lime); color: #151515; font-weight: 800; flex: none; }
-.who { margin: 0; font-size: 14px; line-height: 1.25; min-width: 0; }
+.topbar-crumb { font-size: 14px; font-weight: 600; color: var(--soft); }
+.topbar-crumb::before { content: "Admin  /  "; white-space: pre; font-weight: 500; }
+.account { position: relative; }
+.account > summary { list-style: none; }
+.account > summary::-webkit-details-marker { display: none; }
+.account-button {
+  display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 99px;
+  cursor: pointer; user-select: none;
+}
+.account-button:hover, .account[open] .account-button { background: var(--chip); }
+.user-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--lime); color: #151515; font-weight: 800; flex: none; }
+.account-name { font-size: 14px; font-weight: 600; }
+.account-chevron { font-size: 14px; line-height: 1; margin-top: -4px; color: var(--soft); }
+.account-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); width: 240px; padding: 14px;
+  display: flex; flex-direction: column; gap: 12px;
+  background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.3);
+}
+.who { margin: 0; font-size: 14px; line-height: 1.35; }
 .who strong { display: block; }
-.who span { display: block; font-size: 12px; color: rgba(255, 255, 255, 0.6); overflow-wrap: anywhere; }
-.btn-signout { padding: 7px 14px; border-radius: 99px; background: #fff; color: #151515; font-size: 13px; }
-.btn-signout:hover { background: var(--lime); }
-.content { padding-bottom: 110px; }
+.who span { display: block; font-size: 12px; color: var(--soft); overflow-wrap: anywhere; }
+.who em { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: 99px; background: var(--lilac); font-size: 11px; font-style: normal; font-weight: 700; }
+.btn-signout { width: 100%; padding: 8px 14px; border-radius: 99px; background: #151515; color: #fff; font-size: 13px; }
+.btn-signout:hover { background: #000; }
 
 .content { padding: 32px 40px 64px; min-width: 0; }
 .page-head { margin-bottom: 24px; }
@@ -284,9 +302,9 @@ td { font-size: 14px; }
   .sidebar nav { overflow: visible; }
 }
 
-/* Messages float top-right, so they show even when the page keeps its scroll spot. */
+/* Messages float bottom-right, so they show even when the page keeps its scroll spot. */
 .flash {
-  position: fixed; right: 20px; top: 20px; z-index: 50; margin: 0; max-width: min(420px, calc(100vw - 40px));
+  position: fixed; right: 20px; bottom: 20px; z-index: 50; margin: 0; max-width: min(420px, calc(100vw - 40px));
   box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.35); animation: flash-out 0.3s ease 5s forwards;
 }
 @keyframes flash-out { to { opacity: 0; visibility: hidden; } }
@@ -346,9 +364,11 @@ td { font-size: 14px; }
 @media (max-width: 900px) {
   .nav-scroll nav { flex-direction: column; }
 }
+@media (max-width: 900px) {
+  .topbar { margin: -24px -16px 20px; padding: 10px 16px; }
+}
 @media (max-width: 600px) {
-  .userbar { right: 12px; bottom: 12px; }
-  .who span { display: none; }
+  .account-name { display: none; }
 }
 
 /* Sidebar: keep every link on one line */
